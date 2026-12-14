@@ -1,7 +1,14 @@
-import { DistanceUnitEnum } from "@/shared/enums/DistanceUnitEnum";
-import { IDefaultEntityProperties } from "@/shared/interfaces/IDefaultEntityProperties";
-import { IdType } from "@/shared/types/IdType";
+import { DistanceUnitEnum } from '@/shared/enums/DistanceUnitEnum';
+import { IDefaultEntityProperties } from '@/shared/interfaces/IDefaultEntityProperties';
+import { IdType } from '@/shared/types/IdType';
 
+export interface IRoutePoint {
+  latitude: number;
+  longitude: number;
+  // timestamp: Date;
+  // elevation?: number;
+  // currentPace?: number;
+}
 export interface IExerciseHistory extends IDefaultEntityProperties {
   // Relações
   userId: IdType;
@@ -34,13 +41,7 @@ export interface IExerciseHistory extends IDefaultEntityProperties {
     latitude: number;
     longitude: number;
   };
-  routePoints?: Array<{
-    latitude: number;
-    longitude: number;
-    // timestamp: Date;
-    // elevation?: number;
-    // currentPace?: number;
-  }>;
+  routePoints?: Array<IRoutePoint>;
 
   speedAverage?: number; // em km/h ou milhas/h
   paceAverage?: string; // Formato "mm:ss"

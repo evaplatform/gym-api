@@ -2,6 +2,7 @@ import express from 'express';
 import { asyncRoute } from '../shared/utils/asyncRoute';
 import { ExerciseHistoryController } from '@/controllers/ExerciseHistoryController';
 import { IExerciseHistory } from '@/models/exerciseHistory/IExerciseHistory';
+import { IRouteChunkPayload } from '@/models/exerciseHistory/IRouteChunkPayload';
 
 const router = express.Router();
 
@@ -12,5 +13,7 @@ router.get('/:userId/all-by-user', asyncRoute<void>(ExerciseHistoryController.ge
 
 router.get('/:id', asyncRoute<void>(ExerciseHistoryController.getById));
 router.delete('/:id', asyncRoute<IExerciseHistory>(ExerciseHistoryController.delete));
+router.post('/:id/route-chunks', asyncRoute<IRouteChunkPayload>(ExerciseHistoryController.addRouteChunk));
+
 
 export default router;

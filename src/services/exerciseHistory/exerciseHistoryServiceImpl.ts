@@ -1,4 +1,3 @@
-
 import { AppError } from '../../errors/AppError';
 import { HttpStatusCodeEnum } from '../../shared/enums/HttpStatusCodeEnum';
 import { ValidateAcademy } from '../../shared/decorators/ValidateAcademy';
@@ -6,18 +5,18 @@ import { AuthenticatedRequest } from '@/shared/interfaces/AuthenticatedRequest';
 import { IExerciseHistoryService } from './IExerciseHistoryService';
 import { IExerciseHistoryRepository } from '@/repositories/exerciseHistory/IExerciseHistoryRepository';
 import { IExerciseHistory } from '@/models/exerciseHistory/IExerciseHistory';
-
+import { IRouteChunkPayload } from '@/models/exerciseHistory/IRouteChunkPayload';
 
 export class ExerciseHistoryServiceImpl implements IExerciseHistoryService {
-  constructor(private readonly exerciseRepository: IExerciseHistoryRepository) { }
+  constructor(private readonly exerciseHistoryRepository: IExerciseHistoryRepository) {}
 
   @ValidateAcademy
   async getAll(req: AuthenticatedRequest): Promise<IExerciseHistory[]> {
     if (req.user?.isAdmin) {
-      return this.exerciseRepository.getAll();
+      return this.exerciseHistoryRepository.getAll();
     }
 
-    return this.exerciseRepository.getAll(req.validatedAcademyId);
+    return this.exerciseHistoryRepository.getAll(req.validatedAcademyId);
   }
 
   @ValidateAcademy
@@ -26,9 +25,9 @@ export class ExerciseHistoryServiceImpl implements IExerciseHistoryService {
     let exercise: IExerciseHistory | null = null;
 
     if (req.user?.isAdmin) {
-      exercise = await this.exerciseRepository.getById(id);
+      exercise = await this.exerciseHistoryRepository.getById(id);
     } else {
-      exercise = await this.exerciseRepository.getById(id, req.validatedAcademyId);
+      exercise = await this.exerciseHistoryRepository.getById(id, req.validatedAcademyId);
     }
 
     if (!exercise) {
@@ -42,14 +41,33 @@ export class ExerciseHistoryServiceImpl implements IExerciseHistoryService {
   async create(req: AuthenticatedRequest<IExerciseHistory>): Promise<IExerciseHistory> {
     const exercise = req.body;
 
-    return this.exerciseRepository.create(exercise);
+    return this.exerciseHistoryRepository.create(exercise);
+  }
+
+  async addRouteChunk(
+    req: AuthenticatedRequest<IRouteChunkPayload>
+  ): Promise<IExerciseHistory | null> {
+    const { id } = req.params;
+    const { chunk, chunkIndex, totalChunks } = req.body;
+
+    if (!chunk || !Array.isArray(chunk)) {
+      throw new Error('Invalid chunk data');
+    }
+
+    const updated = await this.exerciseHistoryRepository.addRouteChunk(id, chunk);
+
+    if (!updated) {
+      throw new Error(`ExerciseHistory not found: ${id}`);
+    }
+
+    return updated;
   }
 
   @ValidateAcademy
   async update(req: AuthenticatedRequest<IExerciseHistory>): Promise<IExerciseHistory | null> {
     const exercise = req.body;
 
-    return this.exerciseRepository.update(exercise.id, exercise);
+    return this.exerciseHistoryRepository.update(exercise.id, exercise);
   }
 
   @ValidateAcademy
@@ -58,7 +76,7 @@ export class ExerciseHistoryServiceImpl implements IExerciseHistoryService {
 
     await this.getById(req);
 
-    await this.exerciseRepository.delete(id);
+    await this.exerciseHistoryRepository.delete(id);
   }
 
   @ValidateAcademy
@@ -66,6 +84,6 @@ export class ExerciseHistoryServiceImpl implements IExerciseHistoryService {
     const userId = req.params.userId;
     const academyId = req.validatedAcademyId;
 
-    return this.exerciseRepository.getAllByUser(userId, academyId);
+    return this.exerciseHistoryRepository.getAllByUser(userId, academyId);
   }
 }
